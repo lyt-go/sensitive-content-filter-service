@@ -4,6 +4,15 @@ import (
 	"sensitivefilter/internal/model"
 )
 
+// cloneCategory 返回 c 的深拷贝，用于在存储与调用方之间隔离内存。
+func cloneCategory(c *model.Category) *model.Category {
+	if c == nil {
+		return nil
+	}
+	cp := *c
+	return &cp
+}
+
 func (s *MemoryStore) CreateCategory(c *model.Category) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -12,7 +21,7 @@ func (s *MemoryStore) CreateCategory(c *model.Category) error {
 			return ErrConflict
 		}
 	}
-	s.categories[c.ID] = c
+	s.categories[c.ID] = cloneCategory(c)
 	return nil
 }
 
@@ -23,7 +32,7 @@ func (s *MemoryStore) GetCategory(id string) (*model.Category, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return c, nil
+	return cloneCategory(c), nil
 }
 
 func (s *MemoryStore) ListCategories() []*model.Category {
@@ -31,7 +40,7 @@ func (s *MemoryStore) ListCategories() []*model.Category {
 	defer s.mu.RUnlock()
 	list := make([]*model.Category, 0, len(s.categories))
 	for _, c := range s.categories {
-		list = append(list, c)
+		list = append(list, cloneCategory(c))
 	}
 	return list
 }
@@ -47,7 +56,7 @@ func (s *MemoryStore) UpdateCategory(c *model.Category) error {
 			return ErrConflict
 		}
 	}
-	s.categories[c.ID] = c
+	s.categories[c.ID] = cloneCategory(c)
 	return nil
 }
 

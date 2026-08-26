@@ -4,10 +4,19 @@ import (
 	"sensitivefilter/internal/model"
 )
 
+// cloneHitRecord 返回 h 的深拷贝，用于在存储与调用方之间隔离内存。
+func cloneHitRecord(h *model.HitRecord) *model.HitRecord {
+	if h == nil {
+		return nil
+	}
+	cp := *h
+	return &cp
+}
+
 func (s *MemoryStore) CreateHitRecord(h *model.HitRecord) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.hitRecords[h.ID] = h
+	s.hitRecords[h.ID] = cloneHitRecord(h)
 	return nil
 }
 
@@ -18,7 +27,7 @@ func (s *MemoryStore) GetHitRecord(id string) (*model.HitRecord, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return h, nil
+	return cloneHitRecord(h), nil
 }
 
 func (s *MemoryStore) ListHitRecords() []*model.HitRecord {
@@ -26,7 +35,7 @@ func (s *MemoryStore) ListHitRecords() []*model.HitRecord {
 	defer s.mu.RUnlock()
 	list := make([]*model.HitRecord, 0, len(s.hitRecords))
 	for _, h := range s.hitRecords {
-		list = append(list, h)
+		list = append(list, cloneHitRecord(h))
 	}
 	return list
 }

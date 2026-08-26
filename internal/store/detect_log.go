@@ -4,10 +4,19 @@ import (
 	"sensitivefilter/internal/model"
 )
 
+// cloneDetectLog 返回 l 的深拷贝，用于在存储与调用方之间隔离内存。
+func cloneDetectLog(l *model.DetectLog) *model.DetectLog {
+	if l == nil {
+		return nil
+	}
+	cp := *l
+	return &cp
+}
+
 func (s *MemoryStore) CreateDetectLog(l *model.DetectLog) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.detectLogs[l.ID] = l
+	s.detectLogs[l.ID] = cloneDetectLog(l)
 	return nil
 }
 
@@ -18,7 +27,7 @@ func (s *MemoryStore) GetDetectLog(id string) (*model.DetectLog, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return l, nil
+	return cloneDetectLog(l), nil
 }
 
 func (s *MemoryStore) ListDetectLogs() []*model.DetectLog {
@@ -26,7 +35,7 @@ func (s *MemoryStore) ListDetectLogs() []*model.DetectLog {
 	defer s.mu.RUnlock()
 	list := make([]*model.DetectLog, 0, len(s.detectLogs))
 	for _, l := range s.detectLogs {
-		list = append(list, l)
+		list = append(list, cloneDetectLog(l))
 	}
 	return list
 }

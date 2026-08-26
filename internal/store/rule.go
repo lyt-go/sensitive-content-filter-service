@@ -4,6 +4,15 @@ import (
 	"sensitivefilter/internal/model"
 )
 
+// cloneRule 返回 r 的深拷贝，用于在存储与调用方之间隔离内存。
+func cloneRule(r *model.FilterRule) *model.FilterRule {
+	if r == nil {
+		return nil
+	}
+	cp := *r
+	return &cp
+}
+
 func (s *MemoryStore) CreateRule(r *model.FilterRule) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -12,7 +21,7 @@ func (s *MemoryStore) CreateRule(r *model.FilterRule) error {
 			return ErrConflict
 		}
 	}
-	s.rules[r.ID] = r
+	s.rules[r.ID] = cloneRule(r)
 	return nil
 }
 
@@ -23,7 +32,7 @@ func (s *MemoryStore) GetRule(id string) (*model.FilterRule, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return r, nil
+	return cloneRule(r), nil
 }
 
 func (s *MemoryStore) ListRules() []*model.FilterRule {
@@ -31,7 +40,7 @@ func (s *MemoryStore) ListRules() []*model.FilterRule {
 	defer s.mu.RUnlock()
 	list := make([]*model.FilterRule, 0, len(s.rules))
 	for _, r := range s.rules {
-		list = append(list, r)
+		list = append(list, cloneRule(r))
 	}
 	return list
 }
@@ -47,7 +56,7 @@ func (s *MemoryStore) UpdateRule(r *model.FilterRule) error {
 			return ErrConflict
 		}
 	}
-	s.rules[r.ID] = r
+	s.rules[r.ID] = cloneRule(r)
 	return nil
 }
 
