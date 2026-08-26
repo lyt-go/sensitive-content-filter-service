@@ -58,18 +58,20 @@ func (s *Service) UpdateWord(id string, in model.Word) (*model.Word, error) {
 	if err != nil {
 		return nil, err
 	}
-	exist.Term = in.Term
-	exist.CategoryID = in.CategoryID
-	exist.Level = in.Level
-	exist.Enabled = in.Enabled
-	if err := exist.Validate(); err != nil {
+	// 在副本上应用更新，校验或写入失败时不会破坏存储中的原始词条。
+	updated := *exist
+	updated.Term = in.Term
+	updated.CategoryID = in.CategoryID
+	updated.Level = in.Level
+	updated.Enabled = in.Enabled
+	if err := updated.Validate(); err != nil {
 		return nil, err
 	}
-	exist.UpdatedAt = time.Now()
-	if err := s.store.UpdateWord(exist); err != nil {
+	updated.UpdatedAt = time.Now()
+	if err := s.store.UpdateWord(&updated); err != nil {
 		return nil, err
 	}
-	return exist, nil
+	return &updated, nil
 }
 
 func (s *Service) DeleteWord(id string) error {
