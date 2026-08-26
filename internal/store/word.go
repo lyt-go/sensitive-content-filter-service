@@ -12,7 +12,8 @@ func (s *MemoryStore) CreateWord(w *model.Word) error {
 			return ErrConflict
 		}
 	}
-	s.words[w.ID] = w
+	cp := *w
+	s.words[w.ID] = &cp
 	return nil
 }
 
@@ -23,7 +24,8 @@ func (s *MemoryStore) GetWord(id string) (*model.Word, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return w, nil
+	cp := *w
+	return &cp, nil
 }
 
 func (s *MemoryStore) GetWordByTerm(term string) (*model.Word, error) {
@@ -31,7 +33,8 @@ func (s *MemoryStore) GetWordByTerm(term string) (*model.Word, error) {
 	defer s.mu.RUnlock()
 	for _, w := range s.words {
 		if w.Term == term {
-			return w, nil
+			cp := *w
+			return &cp, nil
 		}
 	}
 	return nil, ErrNotFound
@@ -42,7 +45,8 @@ func (s *MemoryStore) ListWords() []*model.Word {
 	defer s.mu.RUnlock()
 	list := make([]*model.Word, 0, len(s.words))
 	for _, w := range s.words {
-		list = append(list, w)
+		cp := *w
+		list = append(list, &cp)
 	}
 	return list
 }
@@ -58,7 +62,8 @@ func (s *MemoryStore) UpdateWord(w *model.Word) error {
 			return ErrConflict
 		}
 	}
-	s.words[w.ID] = w
+	cp := *w
+	s.words[w.ID] = &cp
 	return nil
 }
 

@@ -12,7 +12,8 @@ func (s *MemoryStore) CreateCategory(c *model.Category) error {
 			return ErrConflict
 		}
 	}
-	s.categories[c.ID] = c
+	cp := *c
+	s.categories[c.ID] = &cp
 	return nil
 }
 
@@ -23,7 +24,8 @@ func (s *MemoryStore) GetCategory(id string) (*model.Category, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return c, nil
+	cp := *c
+	return &cp, nil
 }
 
 func (s *MemoryStore) ListCategories() []*model.Category {
@@ -31,7 +33,8 @@ func (s *MemoryStore) ListCategories() []*model.Category {
 	defer s.mu.RUnlock()
 	list := make([]*model.Category, 0, len(s.categories))
 	for _, c := range s.categories {
-		list = append(list, c)
+		cp := *c
+		list = append(list, &cp)
 	}
 	return list
 }
@@ -47,7 +50,8 @@ func (s *MemoryStore) UpdateCategory(c *model.Category) error {
 			return ErrConflict
 		}
 	}
-	s.categories[c.ID] = c
+	cp := *c
+	s.categories[c.ID] = &cp
 	return nil
 }
 

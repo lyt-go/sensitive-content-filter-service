@@ -12,7 +12,8 @@ func (s *MemoryStore) CreateRule(r *model.FilterRule) error {
 			return ErrConflict
 		}
 	}
-	s.rules[r.ID] = r
+	cp := *r
+	s.rules[r.ID] = &cp
 	return nil
 }
 
@@ -23,7 +24,8 @@ func (s *MemoryStore) GetRule(id string) (*model.FilterRule, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return r, nil
+	cp := *r
+	return &cp, nil
 }
 
 func (s *MemoryStore) ListRules() []*model.FilterRule {
@@ -31,7 +33,8 @@ func (s *MemoryStore) ListRules() []*model.FilterRule {
 	defer s.mu.RUnlock()
 	list := make([]*model.FilterRule, 0, len(s.rules))
 	for _, r := range s.rules {
-		list = append(list, r)
+		cp := *r
+		list = append(list, &cp)
 	}
 	return list
 }
@@ -47,7 +50,8 @@ func (s *MemoryStore) UpdateRule(r *model.FilterRule) error {
 			return ErrConflict
 		}
 	}
-	s.rules[r.ID] = r
+	cp := *r
+	s.rules[r.ID] = &cp
 	return nil
 }
 

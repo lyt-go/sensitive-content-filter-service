@@ -7,7 +7,8 @@ import (
 func (s *MemoryStore) CreateHitRecord(h *model.HitRecord) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.hitRecords[h.ID] = h
+	cp := *h
+	s.hitRecords[h.ID] = &cp
 	return nil
 }
 
@@ -18,7 +19,8 @@ func (s *MemoryStore) GetHitRecord(id string) (*model.HitRecord, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return h, nil
+	cp := *h
+	return &cp, nil
 }
 
 func (s *MemoryStore) ListHitRecords() []*model.HitRecord {
@@ -26,7 +28,8 @@ func (s *MemoryStore) ListHitRecords() []*model.HitRecord {
 	defer s.mu.RUnlock()
 	list := make([]*model.HitRecord, 0, len(s.hitRecords))
 	for _, h := range s.hitRecords {
-		list = append(list, h)
+		cp := *h
+		list = append(list, &cp)
 	}
 	return list
 }

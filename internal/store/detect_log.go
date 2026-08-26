@@ -7,7 +7,8 @@ import (
 func (s *MemoryStore) CreateDetectLog(l *model.DetectLog) error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.detectLogs[l.ID] = l
+	cp := *l
+	s.detectLogs[l.ID] = &cp
 	return nil
 }
 
@@ -18,7 +19,8 @@ func (s *MemoryStore) GetDetectLog(id string) (*model.DetectLog, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return l, nil
+	cp := *l
+	return &cp, nil
 }
 
 func (s *MemoryStore) ListDetectLogs() []*model.DetectLog {
@@ -26,7 +28,8 @@ func (s *MemoryStore) ListDetectLogs() []*model.DetectLog {
 	defer s.mu.RUnlock()
 	list := make([]*model.DetectLog, 0, len(s.detectLogs))
 	for _, l := range s.detectLogs {
-		list = append(list, l)
+		cp := *l
+		list = append(list, &cp)
 	}
 	return list
 }

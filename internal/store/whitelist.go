@@ -12,7 +12,8 @@ func (s *MemoryStore) CreateWhitelist(w *model.Whitelist) error {
 			return ErrConflict
 		}
 	}
-	s.whitelist[w.ID] = w
+	cp := *w
+	s.whitelist[w.ID] = &cp
 	return nil
 }
 
@@ -23,7 +24,8 @@ func (s *MemoryStore) GetWhitelist(id string) (*model.Whitelist, error) {
 	if !ok {
 		return nil, ErrNotFound
 	}
-	return w, nil
+	cp := *w
+	return &cp, nil
 }
 
 func (s *MemoryStore) ListWhitelist() []*model.Whitelist {
@@ -31,7 +33,8 @@ func (s *MemoryStore) ListWhitelist() []*model.Whitelist {
 	defer s.mu.RUnlock()
 	list := make([]*model.Whitelist, 0, len(s.whitelist))
 	for _, w := range s.whitelist {
-		list = append(list, w)
+		cp := *w
+		list = append(list, &cp)
 	}
 	return list
 }
@@ -47,7 +50,8 @@ func (s *MemoryStore) UpdateWhitelist(w *model.Whitelist) error {
 			return ErrConflict
 		}
 	}
-	s.whitelist[w.ID] = w
+	cp := *w
+	s.whitelist[w.ID] = &cp
 	return nil
 }
 
